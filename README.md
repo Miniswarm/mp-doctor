@@ -24,7 +24,7 @@ It has no dependencies, sends only `GET` requests to `api.stripe.com`, and never
 Requires Node.js 18 or later.
 
 ```sh
-git clone <this repo> && cd mp-doctor
+git clone https://github.com/Miniswarm/mp-doctor.git && cd mp-doctor
 export STRIPE_API_KEY=rk_test_...        # restricted key: Products read + Prices read
 node bin/mp-doctor.js --products prod_ABC,prod_DEF
 ```
