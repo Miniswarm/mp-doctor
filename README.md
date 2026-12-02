@@ -16,6 +16,9 @@ Managed Payments Checkout rejects a line item whose product has no eligible tax 
   setting applies. This is not a Managed Payments requirement; it is a reminder to check that prices
   show inclusive or exclusive tax the way you intend.
 
+**No API key at hand?** Paste the output of `stripe products list` into the browser version at
+<https://overseerstudio.com/check.html>. It runs the tax-code check (`lib/catalog.js`) in your browser and uploads nothing.
+
 It has no dependencies, sends only `GET` requests to `api.stripe.com`, and never writes to your account.
 
 > Status: v0.1, new and lightly used. Tested against fixtures, not yet against many real accounts.
