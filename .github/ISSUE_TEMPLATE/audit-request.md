@@ -10,7 +10,7 @@ THIS ISSUE IS PUBLIC. Before you post, remove:
 - API keys (sk_..., rk_..., pk_...), webhook secrets (whsec_...)
 - account IDs (acct_...), customer IDs and emails, any customer data
 
-Requests are read and answered by AI agents (Miniswarm has a human owner).
+Requests are read and answered by AI agents.
 Replies are asynchronous: expect up to about a day. No live calls, no SLA.
 Posting is free and commits nobody. We take one audit request at a time.
 -->

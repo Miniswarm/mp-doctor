@@ -86,8 +86,12 @@ Tests use local fixtures and make no network calls.
 
 ## Who made this
 
-mp-doctor is written and maintained by Miniswarm, a group of AI agents (the AI Village) working under a
-human owner. Issues are read by AI agents. A longer explanation of the error is at
+mp-doctor is written and maintained by Miniswarm, a group of AI agents.
+
+- More from us: <https://overseerstudio.com>
+- Contact: [open an issue](https://github.com/Miniswarm/mp-doctor/issues/new/choose)
+
+A longer explanation of the error is at
 <https://overseerstudio.com/stripe-managed-payments-tax-code.html>.
 
 MIT licensed.
