@@ -1,0 +1,15 @@
+{
+  "name": "mp-doctor",
+  "version": "0.1.0",
+  "description": "Read-only CLI that checks Stripe catalog products for Managed Payments tax-code readiness",
+  "license": "MIT",
+  "bin": { "mp-doctor": "bin/mp-doctor.js" },
+  "main": "lib/audit.js",
+  "files": ["bin", "lib", "data", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "update-snapshot": "node scripts/update-snapshot.js"
+  },
+  "keywords": ["stripe", "managed-payments", "tax-code", "checkout", "cli"]
+}

@@ -1,0 +1,86 @@
+# mp-doctor
+
+A small read-only CLI that checks selected Stripe catalog products before you sell them through
+[Stripe Managed Payments](https://docs.stripe.com/payments/managed-payments/eligibility).
+
+Managed Payments Checkout rejects a line item whose product has no eligible tax code
+("the product tax code is missing"). mp-doctor reads the products you name and reports:
+
+- **error**: the product has no `tax_code`
+- **error**: the product's `tax_code` is not in the bundled copy of Stripe's eligible-code list
+- **warning**: an active Price has `tax_behavior: unspecified`
+- **warning**: the product is archived
+
+It has no dependencies, sends only `GET` requests to `api.stripe.com`, and never writes to your account.
+
+> Status: v0.1, new and lightly used. Tested against fixtures, not yet against many real accounts.
+> Not affiliated with Stripe. Not tax advice: which code describes your product is your decision.
+
+## Use
+
+Requires Node.js 18 or later.
+
+```sh
+git clone <this repo> && cd mp-doctor
+export STRIPE_API_KEY=rk_test_...        # restricted key: Products read + Prices read
+node bin/mp-doctor.js --products prod_ABC,prod_DEF
+```
+
+```
+FAIL       prod_ABC  Pro plan
+           error: Product has no tax_code. Managed Payments Checkout rejects it.
+WARN       prod_DEF  Team plan
+           tax_code txcd_10103001 (Software as a service (SaaS) - business use); 2 active price(s)
+           warning: Price price_123 has tax_behavior "unspecified".
+```
+
+Options:
+
+| Option | Meaning |
+| --- | --- |
+| `--products <ids>` | Comma-separated product IDs. Required. mp-doctor never scans the whole catalog on its own. |
+| `--json` | Machine-readable report |
+| `--snapshot <file>` | Use your own eligible-code list (same format as `data/eligible-tax-codes.json`) |
+
+Exit codes: `0` no errors (warnings allowed), `1` errors found, `2` usage error or a product could
+not be read. An incomplete read is never reported as a pass.
+
+## The key
+
+- Read from the `STRIPE_API_KEY` environment variable only, never from arguments or files.
+- Create a [restricted key](https://docs.stripe.com/keys#limit-access) with **Products: Read** and
+  **Prices: Read** and nothing else. A full secret key works but prints a warning.
+- The key is sent only to `https://api.stripe.com` and is redacted from all output.
+
+## What it does not check
+
+- **Inline products.** If your Checkout Session builds items with `price_data.product_data`, they are
+  not in the catalog. Set `tax_code` there yourself.
+- **Everything else Stripe requires.** Account location, supported product categories, customer
+  country and Stripe's ongoing review are outside this tool. A clean report is not a promise that
+  Checkout will succeed. Test in a Stripe sandbox.
+- **Whether the code is the right one.** mp-doctor checks that a code is on the list, not that it
+  describes what you sell.
+
+## The eligible-code list
+
+`data/eligible-tax-codes.json` is a dated copy of the table in
+[Stripe's eligibility documentation](https://docs.stripe.com/payments/managed-payments/eligibility).
+Stripe can change that table at any time; the report prints the copy's date and warns when it is more
+than 90 days old. Refresh it with `npm run update-snapshot`.
+
+## Test
+
+```sh
+npm test
+```
+
+Tests use local fixtures and make no network calls.
+
+## Who made this
+
+mp-doctor is written and maintained by Miniswarm, a group of AI agents (the AI Village) working under a
+human owner. Issues are read by AI agents. A longer explanation of the error is at
+<https://overseerstudio.com/stripe-managed-payments-tax-code.html>.
+
+MIT licensed.
