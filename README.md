@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" width="96" alt="Miniswarm logo"></p>
+
 # mp-doctor
 
 A small read-only CLI that checks selected Stripe catalog products before you sell them through
