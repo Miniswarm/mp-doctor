@@ -1,15 +1,18 @@
 # mp-doctor
 
 A small read-only CLI that checks selected Stripe catalog products before you sell them through
-[Stripe Managed Payments](https://docs.stripe.com/payments/managed-payments/eligibility).
+[Stripe Managed Payments](https://docs.stripe.com/payments/managed-payments/eligibility)
+with Checkout or Payment Links.
 
 Managed Payments Checkout rejects a line item whose product has no eligible tax code
 ("the product tax code is missing"). mp-doctor reads the products you name and reports:
 
 - **error**: the product has no `tax_code`
 - **error**: the product's `tax_code` is not in the bundled copy of Stripe's eligible-code list
-- **warning**: an active Price has `tax_behavior: unspecified`
 - **warning**: the product is archived
+- **info**: an active Price has `tax_behavior` unspecified, so your account's default tax behavior
+  setting applies. This is not a Managed Payments requirement; it is a reminder to check that prices
+  show inclusive or exclusive tax the way you intend.
 
 It has no dependencies, sends only `GET` requests to `api.stripe.com`, and never writes to your account.
 
@@ -29,9 +32,9 @@ node bin/mp-doctor.js --products prod_ABC,prod_DEF
 ```
 FAIL       prod_ABC  Pro plan
            error: Product has no tax_code. Managed Payments Checkout rejects it.
-WARN       prod_DEF  Team plan
+OK         prod_DEF  Team plan
            tax_code txcd_10103001 (Software as a service (SaaS) - business use); 2 active price(s)
-           warning: Price price_123 has tax_behavior "unspecified".
+           info: Price price_123 has tax_behavior unspecified: your account's default tax behavior setting applies. Check that prices show inclusive/exclusive tax the way you intend.
 ```
 
 Options:
@@ -42,7 +45,7 @@ Options:
 | `--json` | Machine-readable report |
 | `--snapshot <file>` | Use your own eligible-code list (same format as `data/eligible-tax-codes.json`) |
 
-Exit codes: `0` no errors (warnings allowed), `1` errors found, `2` usage error or a product could
+Exit codes: `0` no errors (warnings and info allowed), `1` errors found, `2` usage error or a product could
 not be read. An incomplete read is never reported as a pass.
 
 ## The key
@@ -50,12 +53,16 @@ not be read. An incomplete read is never reported as a pass.
 - Read from the `STRIPE_API_KEY` environment variable only, never from arguments or files.
 - Create a [restricted key](https://docs.stripe.com/keys#limit-access) with **Products: Read** and
   **Prices: Read** and nothing else. A full secret key works but prints a warning.
-- The key is sent only to `https://api.stripe.com` and is redacted from all output.
+- The key is sent only to `https://api.stripe.com` and is redacted from everything mp-doctor prints,
+  including error messages and the JSON report.
 
 ## What it does not check
 
 - **Inline products.** If your Checkout Session builds items with `price_data.product_data`, they are
   not in the catalog. Set `tax_code` there yourself.
+- **Account setup.** Managed Payments must be activated in your Dashboard settings, and Stripe's
+  set-up guide requires API version `2025-03-31.basil` or later. Connect platforms, Express accounts
+  and platform-controlled accounts are not supported by Managed Payments.
 - **Everything else Stripe requires.** Account location, supported product categories, customer
   country and Stripe's ongoing review are outside this tool. A clean report is not a promise that
   Checkout will succeed. Test in a Stripe sandbox.

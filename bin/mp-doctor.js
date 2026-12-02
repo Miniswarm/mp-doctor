@@ -2,7 +2,12 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { audit, formatText, exitCode, redact } = require('../lib/audit');
+const { audit, render, exitCode, redact } = require('../lib/audit');
+
+// Every line printed goes through redact(), including argument and snapshot diagnostics.
+const KEY = process.env.STRIPE_API_KEY || null;
+const out = (text) => console.log(redact(text, KEY));
+const err = (text) => console.error(redact(text, KEY));
 
 const USAGE = `mp-doctor: read-only check of Stripe catalog products for Managed Payments tax codes
 
@@ -18,7 +23,7 @@ Options:
 The key is read from the STRIPE_API_KEY environment variable only. Use a restricted
 key with read access to Products and Prices. mp-doctor only sends GET requests.
 
-Exit codes: 0 no errors (warnings allowed), 1 errors found, 2 usage error or incomplete read.`;
+Exit codes: 0 no errors (warnings and info allowed), 1 errors found, 2 usage error or incomplete read.`;
 
 function parseArgs(argv) {
   const opts = { products: [], json: false, snapshot: null };
@@ -46,29 +51,29 @@ async function main() {
   try {
     opts = parseArgs(process.argv.slice(2));
   } catch (e) {
-    console.error(`${e.message}\n\n${USAGE}`);
+    err(`${e.message}\n\n${USAGE}`);
     return 2;
   }
-  if (opts.help) { console.log(USAGE); return 0; }
-  if (opts.version) { console.log(require('../package.json').version); return 0; }
+  if (opts.help) { out(USAGE); return 0; }
+  if (opts.version) { out(require('../package.json').version); return 0; }
   if (opts.products.length === 0) {
-    console.error(`No products selected. Pass --products with the product IDs to check.\n\n${USAGE}`);
+    err(`No products selected. Pass --products with the product IDs to check.\n\n${USAGE}`);
     return 2;
   }
   const bad = opts.products.filter((id) => !/^[A-Za-z0-9_-]+$/.test(id));
-  if (bad.length) { console.error(`Not valid product IDs: ${bad.join(', ')}`); return 2; }
+  if (bad.length) { err(`Not valid product IDs: ${bad.join(', ')}`); return 2; }
 
-  const key = process.env.STRIPE_API_KEY;
-  if (!key) { console.error('STRIPE_API_KEY is not set. Use a restricted key with Products and Prices read access.'); return 2; }
-  if (/^pk_/.test(key)) { console.error('STRIPE_API_KEY is a publishable key. Use a restricted (rk_...) key.'); return 2; }
-  if (/^sk_/.test(key)) console.error('Warning: this is a full secret key. A restricted key with Products and Prices read access is enough.');
+  const key = KEY;
+  if (!key) { err('STRIPE_API_KEY is not set. Use a restricted key with Products and Prices read access.'); return 2; }
+  if (/^pk_/.test(key)) { err('STRIPE_API_KEY is a publishable key. Use a restricted (rk_...) key.'); return 2; }
+  if (/^sk_/.test(key)) err('Warning: this is a full secret key. A restricted key with Products and Prices read access is enough.');
 
   let snapshot;
   const snapshotPath = opts.snapshot || path.join(__dirname, '..', 'data', 'eligible-tax-codes.json');
   try {
     snapshot = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
   } catch (e) {
-    console.error(`Cannot read snapshot ${snapshotPath}: ${e.message}`);
+    err(`Cannot read snapshot ${snapshotPath}: ${e.message}`);
     return 2;
   }
 
@@ -76,10 +81,10 @@ async function main() {
   try {
     report = await audit({ key, productIds: opts.products, snapshot });
   } catch (e) {
-    console.error(`mp-doctor failed: ${redact(e.message, key)}`);
+    err(`mp-doctor failed: ${e.message}`);
     return 2;
   }
-  console.log(opts.json ? JSON.stringify(report, null, 2) : formatText(report));
+  console.log(render(report, { json: opts.json, key }));
   return exitCode(report);
 }
 

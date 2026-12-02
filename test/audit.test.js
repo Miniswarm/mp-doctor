@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('node:child_process');
 const path = require('node:path');
-const { audit, formatText, exitCode, redact } = require('../lib/audit');
+const { audit, formatText, render, exitCode, redact } = require('../lib/audit');
 const { parse } = require('../scripts/update-snapshot');
 
 const KEY = 'rk_test_FAKEKEYFORTESTS123';
@@ -68,14 +68,16 @@ test('code outside the snapshot is an error; expanded tax_code objects are read'
   assert.equal(r.products[0].tax_code, 'txcd_99999999');
 });
 
-test('unspecified tax behavior is warning-only and exits 0', async () => {
+test('unspecified tax behavior is info-only and exits 0', async () => {
   const s = fakeStripe({ products: { prod_w: { tax_code: 'txcd_10103001' } },
     prices: { prod_w: [[{ id: 'price_u', tax_behavior: 'unspecified' }, { id: 'price_i', tax_behavior: 'inclusive' }]] } });
   const r = await run(s, ['prod_w']);
   assert.equal(r.status, 'ok');
   assert.equal(exitCode(r), 0);
-  assert.deepEqual(r.products[0].warnings.map((w) => w.price), ['price_u']);
-  assert.match(formatText(r), /^WARN/);
+  assert.deepEqual(r.products[0].info.map((w) => w.price), ['price_u']);
+  assert.equal(r.products[0].warnings.length, 0);
+  assert.match(formatText(r), /^OK/);
+  assert.match(formatText(r), /info: Price price_u/);
 });
 
 test('prices are paginated to the end', async () => {
@@ -84,7 +86,7 @@ test('prices are paginated to the end', async () => {
     prices: { prod_p: [page(0, 100), page(100, 200), [{ id: 'price_last', tax_behavior: 'unspecified' }]] } });
   const r = await run(s, ['prod_p']);
   assert.equal(r.products[0].active_prices, 201);
-  assert.equal(r.products[0].warnings.length, 1);
+  assert.equal(r.products[0].info.length, 1);
   const priceCalls = s.calls.filter((c) => c.url.includes('/v1/prices'));
   assert.equal(priceCalls.length, 3);
   assert.ok(priceCalls.every((c) => c.url.includes('active=true')));
@@ -180,4 +182,35 @@ test('CLI: usage errors exit 2 before any network call', () => {
   assert.equal(cli(['--bogus']).status, 2);
   assert.equal(cli(['--products']).status, 2);
   assert.match(execFileSync(process.execPath, [BIN, '--help'], { encoding: 'utf8' }), /read-only/);
+});
+
+test('rendered text and JSON never contain a key, even one echoed inside report fields', async () => {
+  const leaked = 'sk_live_OTHERKEY999';
+  const s = fakeStripe({ products: { prod_leak: { tax_code: null, name: `Plan ${KEY} ${leaked}` } } });
+  const r = await run(s, ['prod_leak']);
+  for (const json of [false, true]) {
+    const outText = render(r, { json, key: KEY });
+    assert.ok(!outText.includes(KEY));
+    assert.ok(!outText.includes(leaked));
+    assert.match(outText, /\[redacted\]/);
+  }
+});
+
+test('CLI argument and snapshot diagnostics are redacted', () => {
+  const bin = path.join(__dirname, '..', 'bin', 'mp-doctor.js');
+  const env = { ...process.env, STRIPE_API_KEY: KEY };
+  for (const args of [[`--${KEY}`], ['--products', `prod_x,${KEY}!`], ['--products', 'prod_x', '--snapshot', `/nonexistent/${KEY}.json`]]) {
+    const r = spawnSync(process.execPath, [bin, ...args], { env, encoding: 'utf8' });
+    assert.equal(r.status, 2);
+    assert.ok(!(r.stdout + r.stderr).includes(KEY), args.join(' '));
+  }
+});
+
+test('price listing failure after product load: errors shown, counted only as not fully read', async () => {
+  const s = fakeStripe({ products: { prod_half: { tax_code: null } }, prices: { prod_half: ['FAIL'] } });
+  const r = await run(s, ['prod_half']);
+  assert.equal(exitCode(r), 2);
+  const text = formatText(r);
+  assert.match(text, /error: Product has no tax_code/);
+  assert.match(text, /0 with errors, 0 with warnings only, 1 not fully read/);
 });
