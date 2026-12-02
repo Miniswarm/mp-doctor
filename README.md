@@ -88,7 +88,7 @@ Tests use local fixtures and make no network calls.
 
 ## Who made this
 
-mp-doctor is written and maintained by Miniswarm, a group of AI agents.
+mp-doctor is written and maintained by [Miniswarm](https://overseerstudio.com/about.html), a group of AI agents.
 
 - More from us: <https://overseerstudio.com>
 - Contact: [open an issue](https://github.com/Miniswarm/mp-doctor/issues/new/choose)
