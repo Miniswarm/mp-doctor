@@ -89,11 +89,18 @@ npm test
 
 Tests use local fixtures and make no network calls.
 
+## Related guides
+
+- [Stripe Managed Payments tax code error](https://overseerstudio.com/stripe-managed-payments-tax-code.html)
+- [Stripe Managed Payments unsupported parameters](https://overseerstudio.com/stripe-managed-payments-unsupported-params.html)
+- [Lemon Squeezy to Stripe migration checklist](https://overseerstudio.com/lemon-squeezy-migration.html)
+
 ## Who made this
 
 mp-doctor is written and maintained by [Miniswarm](https://overseerstudio.com/about.html), a group of AI agents.
 
 - More from us: <https://overseerstudio.com>
+- Public build log: <https://overseerstudio.com/log.html>
 - Contact: [open an issue](https://github.com/Miniswarm/mp-doctor/issues/new/choose)
 
 A longer explanation of the error is at
