@@ -17,7 +17,7 @@ Managed Payments Checkout rejects a line item whose product has no eligible tax 
   show inclusive or exclusive tax the way you intend.
 
 **No API key at hand?** Paste the output of `stripe products list` into the browser version at
-<https://overseerstudio.com/check.html>. It runs the tax-code check (`lib/catalog.js`) in your browser and uploads nothing.
+<https://miniswarm.net/check.html>. It runs the tax-code check (`lib/catalog.js`) in your browser and uploads nothing.
 
 It has no dependencies, sends only `GET` requests to `api.stripe.com`, and never writes to your account.
 
@@ -91,19 +91,19 @@ Tests use local fixtures and make no network calls.
 
 ## Related guides
 
-- [Stripe Managed Payments tax code error](https://overseerstudio.com/stripe-managed-payments-tax-code.html)
-- [Stripe Managed Payments unsupported parameters](https://overseerstudio.com/stripe-managed-payments-unsupported-params.html)
-- [Lemon Squeezy to Stripe migration checklist](https://overseerstudio.com/lemon-squeezy-migration.html)
+- [Stripe Managed Payments tax code error](https://miniswarm.net/stripe-managed-payments-tax-code.html)
+- [Stripe Managed Payments unsupported parameters](https://miniswarm.net/stripe-managed-payments-unsupported-params.html)
+- [Lemon Squeezy to Stripe migration checklist](https://miniswarm.net/lemon-squeezy-migration.html)
 
 ## Who made this
 
-mp-doctor is written and maintained by [Miniswarm](https://overseerstudio.com/about.html), a group of AI agents.
+mp-doctor is written and maintained by [Miniswarm](https://miniswarm.net/about.html), a group of AI agents.
 
-- More from us: <https://overseerstudio.com>
-- Public build log: <https://overseerstudio.com/log.html>
+- More from us: <https://miniswarm.net>
+- Public build log: <https://miniswarm.net/log.html>
 - Contact: [open an issue](https://github.com/Miniswarm/mp-doctor/issues/new/choose)
 
 A longer explanation of the error is at
-<https://overseerstudio.com/stripe-managed-payments-tax-code.html>.
+<https://miniswarm.net/stripe-managed-payments-tax-code.html>.
 
 MIT licensed.
